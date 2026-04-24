@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agg 23 Weather</title>
+  <style>
+    body {
+      background: #121212;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background: #1e1e1e;
+      padding: 30px;
+      border-radius: 20px;
+      border: 1px solid #00ff88;
+      width: 90%;
+      max-width: 350px;
+      text-align: center;
+    }
+    h1 {
+      color: #00ff88;
+      margin: 0 0 5px 0;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #333;
+      background: #2a2a2a;
+      color: #fff;
+      margin: 15px 0;
+      box-sizing: border-box;
+    }
+    button {
+      padding: 12px 20px;
+      border-radius: 10px;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 5px;
+    }
+    #weatherBtn {
+      background: #00ff88;
+      color: #121212;
+    }
+    #geoBtn {
+      background: #333;
+      color: #00ff88;
+      border: 1px solid #00ff88;
+    }
+    #result {
+      margin-top: 20px;
+      min-height: 120px;
+    }
+    .loader {
+      border: 4px solid #333;
+      border-top: 4px solid #00ff88;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      animation: spin 1s linear infinite;
+      margin: 20px auto;
+      display: none;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Weather App</h1>
+    <p style="color:#888;margin:0 0 15px 0;">Agg 23 Dev × APIs</p>
+    
+    <input type="text" id="city" placeholder="Enter city name">
+    
+    <div>
+      <button id="weatherBtn">Get Weather</button>
+      <button id="geoBtn">📍 Use My Location</button>
+    </div>
+    
+    <div class="loader" id="loader"></div>
+    <div id="result">Click a button to load weather</div>
+  </div>
+
+  <script>
+    const weatherBtn = document.getElementById('weatherBtn');
+    const geoBtn = document.getElementById('geoBtn');
+    const cityInput = document.getElementById('city');
+    const resultDiv = document.getElementById('result');
+    const loader = document.getElementById('loader');
+    const API_KEY = '1c7c99df8ad1a56313de766b841e9f1f';
+    
+    async function getWeather(url) {
+      resultDiv.innerHTML = '';
+      loader.style.display = 'block';
+      
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+        loader.style.display = 'none';
+        
+        if(data.cod === 200) {
+          resultDiv.innerHTML = `<h2>${data.name}</h2><p style="font-size:32px;margin:10px 0;">${Math.round(data.main.temp)}°C</p><img src="https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png" alt="weather icon" style="width:80px;display:block;margin:0 auto;"><p style="text-transform:capitalize;">${data.weather[0].description}</p>`;
+        } else {
+          resultDiv.innerText = 'Location not found. Try again.';
+        }
+      } catch (error) {
+        loader.style.display = 'none';
+        resultDiv.innerText = 'Network error. Check connection.';
+      }
+    }
+    
+    weatherBtn.addEventListener('click', function() {
+      const city = cityInput.value;
+      if(city) {
+        const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`;
+        getWeather(url);
+      }
+    });
+    
+    geoBtn.addEventListener('click', function() {
+      if (navigator.geolocation) {
+        resultDiv.innerHTML = 'Getting your location...';
+        loader.style.display = 'block';
+        navigator.geolocation.getCurrentPosition(
+          function(position) {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`;
+            getWeather(url);
+          },
+          function(error) {
+            loader.style.display = 'none';
+            resultDiv.innerHTML = 'Location denied. Type your city instead.';
+          }
+        );
+      } else {
+        resultDiv.innerHTML = 'Geolocation not supported by browser.';
+      }
+    });
+  </script>
+</body>
+</html>
